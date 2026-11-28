@@ -2,22 +2,11 @@
   "version": 1,
   "student": "نورس العنانزة",
   "goal": {
-    "start": null,
-    "end": null
+    "start": "2026-11-28",
+    "end": "2027-05-28"
   },
-  "baseline": [
-    {
-      "from": 2,
-      "to": 76,
-      "label": "البقرة وآل عمران"
-    },
-    {
-      "from": 542,
-      "to": 604,
-      "label": "قد سمع وتبارك وعمّ"
-    }
-  ],
+  "baseline": [],
   "sessions": [],
   "homework": null,
-  "updatedAt": null
+  "updatedAt": "2026-11-28T08:59:33.451Z"
 }

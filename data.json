@@ -6,22 +6,7 @@
     "end": "2027-06-01"
   },
   "baseline": [],
-  "sessions": [
-    {
-      "id": "mx0mh9an9umk9",
-      "date": "2026-11-28",
-      "type": "new",
-      "from": 581,
-      "to": 581,
-      "mastery": 93,
-      "errors": {
-        "hifz": 0,
-        "tajweed": 1,
-        "tanbih": 2
-      },
-      "createdAt": "2026-11-28T16:26:23.951Z"
-    }
-  ],
+  "sessions": [],
   "homework": null,
-  "updatedAt": "2026-11-28T16:26:24.800Z"
+  "updatedAt": "2026-11-28T16:27:01.541Z"
 }

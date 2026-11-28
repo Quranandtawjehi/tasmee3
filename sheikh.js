@@ -10,12 +10,24 @@
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2600); }
 
   // ===== البوابة =====
-  if (!cfg.encToken) {
-    $("#gateBody").innerHTML = `<div class="notice">صفحة الشيخ لسا مش مجهزة. افتح <a href="setup.html">صفحة التجهيز</a> مرة وحدة عشان تحط الرمز السري.</div>`;
-  } else {
+  // GitHub Pages بيخزّن الملفات لحوالي 10 دقائق، فبنقرأ الإعدادات الأحدث من المستودع مباشرة
+  async function freshConfig() {
+    try {
+      const f = await T.ghGetFile("config.js");
+      if (f) { const m = f.text.match(/=\s*(\{[\s\S]*\})\s*;?\s*$/); if (m) { const c = JSON.parse(m[1]); if (c.encToken) Object.assign(cfg, c); } }
+    } catch (e) { console.warn(e); }
+  }
+  (async () => {
+    $("#unlock").disabled = true;
+    await freshConfig();
+    $("#unlock").disabled = false;
+    if (!cfg.encToken) {
+      $("#gateBody").innerHTML = `<div class="notice">صفحة الشيخ لسا مش مجهزة. افتح <a href="setup.html">صفحة التجهيز</a> مرة وحدة عشان تحط الرمز السري.</div>`;
+      return;
+    }
     const saved = sessionStorage.getItem("t3_tok");
     if (saved) { TOKEN = saved; enter(); }
-  }
+  })();
   async function unlock() {
     const pin = $("#pin").value.trim(); if (!pin) return;
     $("#unlock").disabled = true; $("#unlock").textContent = "جاري التحقق…"; $("#gateErr").textContent = "";

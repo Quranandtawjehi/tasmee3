@@ -5,9 +5,9 @@ window.TASMEE3_CONFIG = {
   "repo": "tasmee3",
   "branch": "main",
   "encToken": {
-    "s": "61hXD5E1vtMkDgw5lydd1g==",
-    "i": "eRE0D6fYHRoyf7+o",
-    "c": "VSeLfqjwpqo/eRkPucKatY1AwFGDUMrarMmMRy1Xp+NmP8wu77LIyKfu4IFKyOL74bsnwaYYFxyhBpHzk2NM1xdrL3k43M7rDTSmqQ3CpeagQI/une7I8+kALjrpi6ECN4cP4uy6TAF1rrFenQ==",
+    "s": "u60aONGbNfFlFIX819DzNg==",
+    "i": "k11IDiWOjo6ChUDs",
+    "c": "/O0Lr0XCJfI+7zYdpX8kjSFA0BVCvErg7MglJuiaFwkLg/dIomAttOhn9zpgNEtz6r0NRbMuwvA08ZGUSikzoaH+JKFZFTVQPurf/X/uluAYKO+kehZ/qh300cyBTfrFX1PfxBDvBsjduWSJgA==",
     "it": 310000
   }
 };

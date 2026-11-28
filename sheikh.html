@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2721">
+<meta name="robots" content="noindex">
+<title>تسميعي — صفحة الشيخ</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <!-- بوابة الرمز -->
+  <section id="gate" class="gate">
+    <div class="brand-mark">ق</div>
+    <h1 style="font-family:Amiri,serif;margin:0 0 4px">صفحة الشيخ</h1>
+    <p class="muted" style="margin:0 0 18px">أدخل الرمز السري لتسجيل التسميع</p>
+    <div id="gateBody">
+      <input id="pin" class="inp pin-inp" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
+      <div style="height:12px"></div>
+      <button class="btn" id="unlock">دخول</button>
+      <p id="gateErr" class="tiny" style="color:var(--warn);min-height:20px"></p>
+    </div>
+    <p class="tiny"><a href="index.html">← صفحة العرض</a></p>
+  </section>
+
+  <!-- الواجهة -->
+  <section id="main" class="hidden">
+    <header class="top">
+      <div class="brand"><div class="brand-mark">ق</div><div><h1>تسجيل التسميع</h1><small id="who">الشيخ</small></div></div>
+      <button class="icon-btn" id="lock">قفل</button>
+    </header>
+    <nav class="tabs">
+      <button data-tab="rec" class="on">جلسة جديدة</button>
+      <button data-tab="log">السجل</button>
+      <button data-tab="set">الإعدادات</button>
+    </nav>
+
+    <!-- جلسة جديدة -->
+    <div id="tab-rec">
+      <div class="card">
+        <div class="field"><div class="seg" id="typeSeg"><button data-type="new" class="on">حفظ جديد</button><button data-type="review" class="rev">مراجعة</button></div></div>
+        <div class="field"><label class="f">التاريخ</label><input class="inp" type="date" id="date"></div>
+        <div class="field">
+          <label class="f">بداية من سورة (اختياري)</label>
+          <select class="inp" id="surahPick"><option value="">— اختر سورة لتعبئة رقم الصفحة —</option></select>
+        </div>
+        <div class="row2 field">
+          <div><label class="f">من صفحة</label><input class="inp" type="number" inputmode="numeric" min="1" max="604" id="from"></div>
+          <div><label class="f">إلى صفحة</label><input class="inp" type="number" inputmode="numeric" min="1" max="604" id="to"></div>
+        </div>
+        <div class="quick" id="rangeQuick"></div>
+        <div class="range-preview" id="rangePrev">حدد الصفحات</div>
+      </div>
+
+      <div class="card">
+        <label class="f">نسبة الإتقان</label>
+        <div class="mastery-big"><span id="mVal">90</span>%<small id="mWord">جيد جداً</small></div>
+        <input type="range" min="0" max="100" step="1" value="90" id="mastery">
+        <div class="quick" id="mQuick"></div>
+      </div>
+
+      <div class="card">
+        <label class="f">عدد الأخطاء</label>
+        <div class="counters">
+          <div class="counter"><div class="lbl">أخطاء حفظ</div><div class="ctl"><button data-c="hifz" data-d="-1">−</button><b id="c-hifz">0</b><button data-c="hifz" data-d="1">+</button></div></div>
+          <div class="counter"><div class="lbl">أخطاء تجويد</div><div class="ctl"><button data-c="tajweed" data-d="-1">−</button><b id="c-tajweed">0</b><button data-c="tajweed" data-d="1">+</button></div></div>
+          <div class="counter"><div class="lbl">تنبيهات</div><div class="ctl"><button data-c="tanbih" data-d="-1">−</button><b id="c-tanbih">0</b><button data-c="tanbih" data-d="1">+</button></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="f">الواجب الجاي</label>
+        <div class="quick" id="hwQuick"></div>
+        <div class="row2 field" style="margin-top:10px">
+          <div><label class="f">من صفحة</label><input class="inp" type="number" min="1" max="604" id="hwFrom"></div>
+          <div><label class="f">إلى صفحة</label><input class="inp" type="number" min="1" max="604" id="hwTo"></div>
+        </div>
+        <div class="field"><label class="f">نص الواجب</label><input class="inp" id="hwText" placeholder="مثلاً: حفظ 4 صفحات من النساء + مراجعة الجزء 30"></div>
+        <div class="field" style="margin:0"><label class="f">موعد التسميع</label><input class="inp" type="date" id="hwDue"></div>
+      </div>
+
+      <button class="btn" id="save">حفظ الجلسة</button>
+    </div>
+
+    <!-- السجل -->
+    <div id="tab-log" class="hidden"><div class="card"><h2>الجلسات المسجلة</h2><div class="log" id="logList"></div></div></div>
+
+    <!-- الإعدادات -->
+    <div id="tab-set" class="hidden">
+      <div class="card">
+        <h2>الطالب والهدف</h2>
+        <div class="field"><label class="f">اسم الطالب</label><input class="inp" id="sName"></div>
+        <div class="row2 field">
+          <div><label class="f">بداية الخطة</label><input class="inp" type="date" id="gStart"></div>
+          <div><label class="f">موعد الختمة المستهدف</label><input class="inp" type="date" id="gEnd"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>محفوظ من قبل <span class="sub">الصفحات اللي كان حافظها قبل التطبيق</span></h2>
+        <div id="baseList"></div>
+        <button class="btn ghost" id="addBase">+ إضافة نطاق</button>
+      </div>
+      <button class="btn" id="saveSet">حفظ الإعدادات</button>
+      <p class="tiny" style="text-align:center;margin-top:14px">لتغيير الرمز السري افتح <a href="setup.html">صفحة التجهيز</a>.</p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="sheikh.js"></script>
+</body>
+</html>

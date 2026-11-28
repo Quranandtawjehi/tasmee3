@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تسميعي — تجهيز رمز الشيخ</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap" style="max-width:560px">
+  <header class="top"><div class="brand"><div class="brand-mark">ق</div><div><h1>تجهيز صفحة الشيخ</h1><small>مرة وحدة بس</small></div></div></header>
+
+  <div class="card">
+    <h2>شو بتعمل هاي الصفحة؟</h2>
+    <p class="muted" style="margin:0">بتاخذ توكن GitHub (مفتاح الكتابة على البيانات) وبتقفله برمز الشيخ السري، وبتحفظه مقفول بالمستودع. بعدها الشيخ بيكتب الرمز بس، وما حدا بيقدر يسجل بدونه. خلّي الشيخ هو اللي يكتب الرمز بإيده.</p>
+  </div>
+
+  <div class="card">
+    <div class="row2 field">
+      <div><label class="f">صاحب المستودع</label><input class="inp" id="owner" dir="ltr"></div>
+      <div><label class="f">اسم المستودع</label><input class="inp" id="repo" dir="ltr"></div>
+    </div>
+    <div class="field">
+      <label class="f">توكن GitHub (Fine-grained)</label>
+      <input class="inp" id="token" dir="ltr" type="password" placeholder="github_pat_...">
+      <div class="tiny">صلاحية <b>Contents: Read and write</b> على هذا المستودع فقط.</div>
+    </div>
+    <div class="row2 field">
+      <div><label class="f">رمز الشيخ (6 خانات أو أكثر)</label><input class="inp pin-inp" id="pin1" type="password" inputmode="numeric" style="font-size:18px"></div>
+      <div><label class="f">أعد الرمز</label><input class="inp pin-inp" id="pin2" type="password" inputmode="numeric" style="font-size:18px"></div>
+    </div>
+    <button class="btn" id="go">قفل التوكن وحفظه</button>
+    <div id="out" style="margin-top:14px"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const T = window.T3, $ = s => document.querySelector(s);
+  const info = T.repoInfo();
+  $("#owner").value = info.owner || ""; $("#repo").value = info.repo || "";
+  $("#go").onclick = async () => {
+    const owner = $("#owner").value.trim(), repo = $("#repo").value.trim(), token = $("#token").value.trim(), p1 = $("#pin1").value, p2 = $("#pin2").value;
+    const out = $("#out");
+    if (!owner || !repo || !token) return out.innerHTML = '<div class="notice">عبّي كل الحقول.</div>';
+    if (p1.length < 6) return out.innerHTML = '<div class="notice">الرمز لازم يكون 6 خانات أو أكثر (كل ما طوّل كان أأمن).</div>';
+    if (p1 !== p2) return out.innerHTML = '<div class="notice">الرمزين مش متطابقين.</div>';
+    const btn = $("#go"); btn.disabled = true; btn.textContent = "جاري…";
+    window.TASMEE3_CONFIG = Object.assign({}, window.TASMEE3_CONFIG, { owner, repo });
+    try {
+      const r = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } });
+      if (!r.ok) throw new Error("التوكن ما بيوصل للمستودع (" + r.status + ")");
+      const branch = (await r.json()).default_branch || "main";
+      window.TASMEE3_CONFIG.branch = branch;
+      const blob = await T.encryptToken(token, p1);
+      const text = `// إعدادات المستودع. صفحة setup.html بتكتب هذا الملف تلقائياً.\n// التوكن مقفول برمز الشيخ (PBKDF2 + AES-GCM) وما بينفتح بدونه.\nwindow.TASMEE3_CONFIG = ${JSON.stringify({ owner, repo, branch, encToken: blob }, null, 2)};\n`;
+      const cur = await T.ghGetFile("config.js", token);
+      await T.ghPutFile("config.js", text, cur && cur.sha, "تجهيز رمز الشيخ", token);
+      out.innerHTML = `<div class="status good"><div><b>تمام! انحفظ.</b><br>بعد دقيقة تقريباً (لما GitHub Pages يتحدّث) الشيخ بيفتح <a href="sheikh.html">صفحة الشيخ</a> وبيكتب الرمز.<br>امسح التوكن من أي مكان كاتبه فيه.</div></div>`;
+      $("#token").value = ""; $("#pin1").value = ""; $("#pin2").value = "";
+    } catch (e) {
+      out.innerHTML = '<div class="notice">' + T.esc(e.message) + "</div>";
+    } finally { btn.disabled = false; btn.textContent = "قفل التوكن وحفظه"; }
+  };
+})();
+</script>
+</body>
+</html>

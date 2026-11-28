@@ -1,0 +1,14 @@
+{
+  "name": "تسميعي — متابعة الحفظ",
+  "short_name": "تسميعي",
+  "start_url": "index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f6f2e9",
+  "theme_color": "#0d5532",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

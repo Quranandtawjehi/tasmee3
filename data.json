@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "student": "نورس العنانزة",
+  "goal": {
+    "start": "2026-11-25",
+    "end": "2027-01-25"
+  },
+  "baseline": [
+    { "from": 2, "to": 76, "label": "البقرة وآل عمران" },
+    { "from": 542, "to": 604, "label": "قد سمع وتبارك وعمّ" }
+  ],
+  "sessions": [],
+  "homework": null,
+  "updatedAt": null
+}

@@ -1,0 +1,73 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data.json"
+      - "config.js"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html sheikh.html setup.html app.js view.js sheikh.js style.css config.js data.json manifest.json icon.png icon-192.png www/
+          OWNER="${GITHUB_REPOSITORY%/*}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          # التطبيق ما بيشتغل على github.io، فلازم يعرف المستودع
+          sed -i "s|\"owner\": *\"[^\"]*\"|\"owner\": \"$OWNER\"|; s|owner: *\"[^\"]*\"|owner: \"$OWNER\"|" www/config.js
+          sed -i "s|\"repo\": *\"[^\"]*\"|\"repo\": \"$REPO\"|; s|repo: *\"[^\"]*\"|repo: \"$REPO\"|" www/config.js
+          cat www/config.js | grep -E "owner|repo"
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: App icon
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --android --iconBackgroundColor "#0d5532" --splashBackgroundColor "#f6f2e9"
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../tasmee3.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tasmee3-apk
+          path: tasmee3.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: تسميعي APK (${{ github.run_number }})
+          body: "نزّل ملف tasmee3.apk وثبّته على الجوال."
+          files: tasmee3.apk
+          make_latest: true

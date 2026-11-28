@@ -1,0 +1,6 @@
+{
+  "appId": "com.nawras.tasmee3",
+  "appName": "تسميعي",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f6f2e9" }
+}

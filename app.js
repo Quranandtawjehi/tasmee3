@@ -76,7 +76,7 @@
       headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify(body)
     });
-    if (!r.ok) { const e = new Error("PUT " + r.status); e.status = r.status; throw e; }
+    if (!r.ok) { let m = ""; try { m = (await r.json()).message || ""; } catch (x) {} const e = new Error("PUT " + r.status + (m ? " — " + m : "")); e.status = r.status; e.ghMessage = m; throw e; }
     return (await r.json()).content.sha;
   }
 

@@ -53,13 +53,19 @@
     window.TASMEE3_CONFIG = Object.assign({}, window.TASMEE3_CONFIG, { owner, repo });
     try {
       const r = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } });
+      if (r.status === 401) throw new Error("التوكن غلط أو منتهي. تأكد إنك نسخته كامل (بيبدأ بـ github_pat_ أو ghp_).");
+      if (r.status === 404) throw new Error("التوكن ما بيشوف المستودع " + owner + "/" + repo + ". تأكد إن Resource owner هو " + owner + " وإنك اخترت المستودع " + repo + " تحت Only select repositories.");
       if (!r.ok) throw new Error("التوكن ما بيوصل للمستودع (" + r.status + ")");
       const branch = (await r.json()).default_branch || "main";
       window.TASMEE3_CONFIG.branch = branch;
       const blob = await T.encryptToken(token, p1);
       const text = `// إعدادات المستودع. صفحة setup.html بتكتب هذا الملف تلقائياً.\n// التوكن مقفول برمز الشيخ (PBKDF2 + AES-GCM) وما بينفتح بدونه.\nwindow.TASMEE3_CONFIG = ${JSON.stringify({ owner, repo, branch, encToken: blob }, null, 2)};\n`;
       const cur = await T.ghGetFile("config.js", token);
-      await T.ghPutFile("config.js", text, cur && cur.sha, "تجهيز رمز الشيخ", token);
+      try { await T.ghPutFile("config.js", text, cur && cur.sha, "تجهيز رمز الشيخ", token); }
+      catch (err) {
+        if (err.status === 403 || err.status === 404) throw new Error("التوكن بيقرأ بس ما بيقدر يكتب (" + err.status + "). اعمل توكن جديد وخلّي Repository permissions ← Contents = Read and write." + (err.ghMessage ? " [" + err.ghMessage + "]" : ""));
+        throw err;
+      }
       out.innerHTML = `<div class="status good"><div><b>تمام! انحفظ.</b><br>بعد دقيقة تقريباً (لما GitHub Pages يتحدّث) الشيخ بيفتح <a href="sheikh.html">صفحة الشيخ</a> وبيكتب الرمز.<br>امسح التوكن من أي مكان كاتبه فيه.</div></div>`;
       $("#token").value = ""; $("#pin1").value = ""; $("#pin2").value = "";
     } catch (e) {

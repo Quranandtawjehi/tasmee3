@@ -20,8 +20,22 @@
         "tanbih": 0
       },
       "createdAt": "2026-11-28T16:27:06.303Z"
+    },
+    {
+      "id": "mx0mizue4mz4m",
+      "date": "2026-11-28",
+      "type": "new",
+      "from": 593,
+      "to": 594,
+      "mastery": 35,
+      "errors": {
+        "hifz": 0,
+        "tajweed": 0,
+        "tanbih": 2
+      },
+      "createdAt": "2026-11-28T16:27:45.014Z"
     }
   ],
   "homework": null,
-  "updatedAt": "2026-11-28T16:27:06.942Z"
+  "updatedAt": "2026-11-28T16:27:45.980Z"
 }

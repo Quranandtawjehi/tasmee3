@@ -105,7 +105,7 @@
       <div class="proj">
         ${row("حسب سرعة الأسبوع", `${nf(ST.rates.weekly, 1)} صفحة/يوم`, P.weekly)}
         ${row("حسب سرعة الشهر", `${nf(ST.rates.monthly, 1)} صفحة/يوم`, P.monthly)}
-      </div>${goalHtml}</section>`;
+      </div>${goalHtml || `<div class="tiny" style="margin-top:12px">ما في هدف ختمة محدد. الشيخ بيقدر يحدده من الإعدادات بصفحته.</div>`}</section>`;
   }
 
   // ===== خريطة الختمة =====

@@ -165,7 +165,28 @@
   function renderSettings() {
     $("#sName").value = DATA.student || "";
     $("#gStart").value = DATA.goal.start || ""; $("#gEnd").value = DATA.goal.end || "";
-    baseDraft = DATA.baseline.map(b => ({ ...b })); drawBase();
+    baseDraft = DATA.baseline.map(b => ({ ...b })); drawBase(); goalPreview();
+  }
+  // أزرار سريعة لمدة الخطة + معاينة
+  const addMonths = (s, m) => { const [y, mo, d] = s.split("-").map(Number); const dt = new Date(Date.UTC(y, mo - 1 + m, d)); return dt.toISOString().slice(0, 10); };
+  $("#gQuick").innerHTML = [[1, "شهر"], [2, "شهرين"], [3, "3 شهور"], [6, "6 شهور"], [12, "سنة"]].map(([m, l]) => `<button data-gm="${m}">${l}</button>`).join("") + `<button data-gm="0">بدون هدف</button>`;
+  $("#gQuick").onclick = e => {
+    const b = e.target.closest("[data-gm]"); if (!b) return;
+    const m = +b.dataset.gm;
+    if (!m) { $("#gStart").value = ""; $("#gEnd").value = ""; }
+    else { if (!$("#gStart").value) $("#gStart").value = T.todayStr(); $("#gEnd").value = addMonths($("#gStart").value, m); }
+    goalPreview();
+  };
+  ["gStart", "gEnd"].forEach(id => $("#" + id).addEventListener("input", goalPreview));
+  function goalPreview() {
+    const s = $("#gStart").value, e = $("#gEnd").value, el = $("#gPrev");
+    if (!s && !e) { el.textContent = "ما في هدف محدد."; return; }
+    if (!s || !e) { el.textContent = "حدد التاريخين."; return; }
+    const days = T.dayNum(e) - T.dayNum(s);
+    if (days <= 0) { el.innerHTML = '<span style="color:var(--warn)">موعد الختمة لازم يكون بعد بداية الخطة.</span>'; return; }
+    const left = Math.max(1, T.dayNum(e) - T.dayNum(T.todayStr()));
+    const rem = ST ? ST.remaining : 0;
+    el.innerHTML = `مدة الخطة <b>${nf(days)} يوم</b> · الباقي ${nf(rem)} صفحة يعني <b>${nf(rem / left, 1)} صفحة باليوم</b> من اليوم (≈ ${nf(rem / left * 7)} بالأسبوع)`;
   }
   function drawBase() {
     $("#baseList").innerHTML = baseDraft.map((b, i) => `<div class="base-row">
@@ -180,9 +201,12 @@
   $("#addBase").onclick = () => { baseDraft.push({ from: "", to: "" }); drawBase(); };
   $("#saveSet").onclick = async () => {
     const clean = baseDraft.filter(b => b.from >= 1 && b.to <= 604 && b.to >= b.from).map(b => ({ from: b.from, to: b.to, label: T.rangeLabel(b.from, b.to) }));
+    const gs = $("#gStart").value || null, ge = $("#gEnd").value || null;
+    if ((gs && !ge) || (!gs && ge)) { toast("حدد بداية الخطة وموعد الختمة، أو اتركهم فاضيين"); return; }
+    if (gs && ge && T.dayNum(ge) <= T.dayNum(gs)) { toast("موعد الختمة لازم يكون بعد البداية"); return; }
     const btn = $("#saveSet"); btn.disabled = true;
     try {
-      DATA = await T.mutateData(TOKEN, d => { d.student = $("#sName").value.trim() || d.student; d.goal = { start: $("#gStart").value || null, end: $("#gEnd").value || null }; d.baseline = clean; }, "تعديل الإعدادات");
+      DATA = await T.mutateData(TOKEN, d => { d.student = $("#sName").value.trim() || d.student; d.goal = { start: gs, end: ge }; d.baseline = clean; }, "تعديل الإعدادات");
       ST = T.computeStats(DATA); renderSettings(); renderQuick(); toast("انحفظت الإعدادات ✓");
     } catch (e) { toast("ما انحفظت: " + e.message); } finally { btn.disabled = false; }
   };
